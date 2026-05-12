@@ -44,7 +44,6 @@
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="fas fa-home me-2"></i> Dashboard</a>
             <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'active' : '' }}"><i class="fas fa-book me-2"></i> Books</a>
             <a href="{{ route('borrowers.index') }}" class="{{ request()->routeIs('borrowers.*') ? 'active' : '' }}"><i class="fas fa-users me-2"></i> Borrowers</a>
-            <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}"><i class="fas fa-user-cog me-2"></i> Users</a>
             <a href="{{ route('transactions.index') }}" class="{{ request()->routeIs('transactions.index', 'transactions.create') ? 'active' : '' }}"><i class="fas fa-exchange-alt me-2"></i> Transactions</a>
             <a href="{{ route('transactions.overdue') }}" class="{{ request()->routeIs('transactions.overdue') ? 'active' : '' }}"><i class="fas fa-exclamation-triangle me-2"></i> Overdue</a>
             <hr>

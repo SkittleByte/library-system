@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'admin',
             'full_name' => 'System Administrator',
             'email' => 'admin@library.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password'),
+            'password' => 'password',
         ]);
     }
 }
