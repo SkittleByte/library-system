@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use Illuminate\Http\Request;
 
@@ -18,16 +20,8 @@ class BookController extends Controller
         return view('books.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'genre' => 'required|string|max:255',
-            'isbn' => 'required|string|max:255|unique:books',
-            'total_copies' => 'required|integer|min:1',
-        ]);
-
         Book::create([
             'title' => $request->title,
             'author' => $request->author,
@@ -45,15 +39,8 @@ class BookController extends Controller
         return view('books.edit', compact('book'));
     }
 
-    public function update(Request $request, Book $book)
+    public function update(UpdateBookRequest $request, Book $book)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'genre' => 'required|string|max:255',
-            'total_copies' => 'required|integer|min:1',
-        ]);
-
         $difference = $request->total_copies - $book->total_copies;
         $new_available = $book->available_copies + $difference;
 

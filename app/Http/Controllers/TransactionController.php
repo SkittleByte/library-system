@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Book;
 use App\Models\Borrower;
 use App\Models\Transaction;
@@ -12,31 +13,28 @@ class TransactionController extends Controller
 {
     public function index()
     {
+        // Eager load book and borrower relationships to avoid N+1 queries
         $transactions = Transaction::with(['book', 'borrower'])->orderBy('id', 'desc')->get();
         return view('transactions.index', compact('transactions'));
     }
 
     public function create()
     {
+        // Only show books with available copies
         $books = Book::where('available_copies', '>', 0)->get();
         $borrowers = Borrower::all();
         return view('transactions.create', compact('books', 'borrowers'));
     }
 
-    public function store(Request $request)
+    public function store(StoreTransactionRequest $request)
     {
-        $request->validate([
-            'borrower_id' => 'required|exists:borrowers,id',
-            'book_id' => 'required|exists:books,id',
-            'borrow_date' => 'required|date',
-        ]);
-
         $book = Book::findOrFail($request->book_id);
 
         if ($book->available_copies <= 0) {
             return back()->with('error', 'Book is not available.');
         }
 
+        // Check if borrower already has an active borrow for this book
         $existing = Transaction::where('borrower_id', $request->borrower_id)
             ->where('book_id', $request->book_id)
             ->where('status', 'Borrowed')
@@ -60,7 +58,7 @@ class TransactionController extends Controller
 
         $book->decrement('available_copies');
 
-        return redirect()->route('transactions.index')->with('success', 'Book borrowed successfully.');
+        return redirect()->route('transactions.index')->with('success', 'Book borrowed successfully. Due date: ' . $dueDate->format('Y-m-d'));
     }
 
     public function returnBook(Transaction $transaction)
@@ -83,6 +81,7 @@ class TransactionController extends Controller
     {
         // Overdue logic using Carbon:
         // Find all active 'Borrowed' transactions where the due_date is strictly less than Carbon::today() (today's date at 00:00:00).
+        // Eager load relationships for better performance
         $transactions = Transaction::with(['book', 'borrower'])
             ->where('status', 'Borrowed')
             ->where('due_date', '<', Carbon::today())

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBorrowerRequest;
+use App\Http\Requests\UpdateBorrowerRequest;
 use App\Models\Borrower;
 use Illuminate\Http\Request;
 
@@ -9,7 +11,8 @@ class BorrowerController extends Controller
 {
     public function index()
     {
-        $borrowers = Borrower::all();
+        // Eager load transactions with 'Borrowed' status to optimize queries
+        $borrowers = Borrower::with('transactions')->get();
         return view('borrowers.index', compact('borrowers'));
     }
 
@@ -18,21 +21,9 @@ class BorrowerController extends Controller
         return view('borrowers.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreBorrowerRequest $request)
     {
-        // Validation rules:
-        // borrower_number must be unique in the borrowers table.
-        // email must be a valid email string and unique.
-        // contact_number is constrained to exactly 11 numeric digits.
-        $request->validate([
-            'borrower_number' => 'required|string|max:255|unique:borrowers',
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:borrowers',
-            'contact_number' => 'required|numeric|digits:11',
-        ]);
-
-        Borrower::create($request->all());
+        Borrower::create($request->validated());
 
         return redirect()->route('borrowers.index')->with('success', 'Borrower added successfully.');
     }
@@ -42,15 +33,8 @@ class BorrowerController extends Controller
         return view('borrowers.edit', compact('borrower'));
     }
 
-    public function update(Request $request, Borrower $borrower)
+    public function update(UpdateBorrowerRequest $request, Borrower $borrower)
     {
-        $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:borrowers,email,' . $borrower->id,
-            'contact_number' => 'required|numeric|digits:11',
-        ]);
-
         $borrower->update([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,

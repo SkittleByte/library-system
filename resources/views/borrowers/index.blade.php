@@ -17,6 +17,7 @@
                     <th>Name</th>
                     <th>Email</th>
                     <th>Contact</th>
+                    <th>Currently Borrowed</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -28,6 +29,11 @@
                     <td>{{ $borrower->first_name }} {{ $borrower->last_name }}</td>
                     <td>{{ $borrower->email }}</td>
                     <td>{{ $borrower->contact_number }}</td>
+                    <td>
+                        <span class="badge bg-info">
+                            {{ $borrower->transactions()->where('status', 'Borrowed')->count() }}
+                        </span>
+                    </td>
                     <td>
                         <a href="{{ route('borrowers.edit', $borrower->id) }}" class="btn btn-sm btn-info"><i class="fas fa-edit"></i></a>
                         <form action="{{ route('borrowers.destroy', $borrower->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this borrower?');">
